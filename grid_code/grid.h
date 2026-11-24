@@ -5,67 +5,106 @@
 #include <stddef.h>
 #include "raylib.h"
 
-typedef struct grid_config_t {
-    float max_width;
-    float max_height;
-    float padding;
-    float tile_gap;
-
-    Color background_color;
-    Color panel_color;
-    Color default_tile_color;
-
-    bool rounded_panel;
-} grid_config_t;
-
-typedef struct {
-    void *contents;
-    void *state;
-    Color color;
-} grid_tile_t;
-
+/**
+ * Represents a position on the grid using row and column indexes.
+ */
 typedef struct {
     int row;
     int column;
 } grid_position_t;
 
+/**
+ * Configuration for a grid, including screen size, grid size, padding, and colors.
+ */
 typedef struct {
+    int screen_width;
+    int screen_height;
+    float max_width;
+    float max_height;
+    float padding;
+    float tile_gap;
+    Color background_color;
+    Color panel_color;
+    Color tile_color;
+} grid_config_t;
+
+/** Color and state stored for one grid tile. */
+typedef struct {
+    Color color;
+} grid_tile_t;
+
+/**
+ * Grid dimensions, layout configuration, and tile storage.
+ *
+ * Tile storage is a row-major array with rows * columns elements. The grid
+ * owns that array; callers should use DestroyGrid rather than freeing it.
+ */
+typedef struct grid_t {
     size_t rows;
     size_t columns;
+    grid_config_t config;
     grid_tile_t *tiles;
-    grid_config_t *config;
 } grid_t;
 
-typedef enum {
-    DIR_UP,
-    DIR_RIGHT,
-    DIR_DOWN,
-    DIR_LEFT,
-    DIR_UP_RIGHT,
-    DIR_DOWN_RIGHT,
-    DIR_DOWN_LEFT,
-    DIR_UP_LEFT
-} grid_direction_t;
+/**
+ * Gets the default grid configuration.
+ *
+ * @return The default 900x900 screen, 720x720 grid, padding, and color values.
+ */
+// Check definition in grid.c for the default values.
+grid_config_t GenerateConfig(void);
 
-grid_t *CreateGrid(size_t rows, size_t columns);
+/**
+ * Creates a new grid.
+ *
+ * @param rows Number of grid rows.
+ * @param columns Number of grid columns.
+ * @param config Configuration to copy, or NULL to use the defaults.
+ * @return A new grid, or NULL when allocation fails or a dimension is zero.
+ */
+grid_t *CreateGrid(size_t rows, size_t columns, const grid_config_t *config);
+
+/**
+ * Releases all memory owned by a grid.
+ *
+ * @param grid Grid to destroy; NULL is safely ignored.
+ */
 void DestroyGrid(grid_t *grid);
 
-bool GridIsValidPosition(const grid_t *grid, int row, int column);
-grid_position_t GetPositionFromIndex(const grid_t *grid, int index);
-int GetIndexFromPosition(const grid_t *grid, int row, int column);
-grid_tile_t *GetTileAtIndex(grid_t *grid, int index);
-grid_tile_t *GetTile(grid_t *grid, int row, int column);
-grid_tile_t *GridGetNeighbor(grid_t *grid, int row, int column, grid_direction_t direction);
+/**
+ * Moves a position while preventing movement outside the grid.
+ *
+ * @param grid Grid used to validate the move.
+ * @param position Position to move and update.
+ * @param row_change Number of rows to move.
+ * @param column_change Number of columns to move.
+ * @return true when the destination is valid, or false when the move is invalid.
+ */
+bool GridMovePosition(const grid_t *grid, grid_position_t *position, int row_change, int column_change);
 
-void SetTileContents(grid_t *grid, int row, int column, void *contents);
-void SetTileState(grid_t *grid, int row, int column, void *state);
-void SetTileColor(grid_t *grid, int row, int column, Color color);
-void ResetTile(grid_t *grid, int row, int column);
-
-void GridClear(grid_t *grid);
-void GridFill(grid_t *grid, Color color);
-void GridSetAllContents(grid_t *grid, void *contents);
-void GridSetColor(grid_t *grid, int row, int column, Color color);
+/**
+ * Draws the grid panel and all of its tiles.
+ *
+ * @param grid Grid to draw.
+ */
 void GridDraw(grid_t *grid);
+
+/**
+ * Draws a texture proportionally inside a grid tile.
+ *
+ * @param grid Grid that contains the destination tile.
+ * @param position Tile position for the texture.
+ * @param texture Texture to draw.
+ * @param padding_percent Padding inside the tile, from 0.0 to 0.5.
+ */
+void GridDrawTexture(const grid_t *grid, grid_position_t position, Texture2D texture, float padding_percent);
+
+/**
+ * Gets the background color used by the grid.
+ *
+ * @param grid Grid to query; currently unused because the color is fixed.
+ * @return The grid background color.
+ */
+Color GridGetBackground(const grid_t *grid);
 
 #endif
