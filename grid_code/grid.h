@@ -95,16 +95,24 @@ void GridDraw(grid_t *grid);
  * @param grid Grid that contains the destination tile.
  * @param position Tile position for the texture.
  * @param texture Texture to draw.
- * @param padding_percent Padding inside the tile, from 0.0 to 0.5.
  */
-void GridDrawTexture(const grid_t *grid, grid_position_t position, Texture2D texture, float padding_percent);
+void GridDrawTexture(const grid_t *grid, grid_position_t position, Texture2D texture);
 
 /**
- * Gets the background color used by the grid.
+ * Checks for equality between two grid positions.
  *
- * @param grid Grid to query; currently unused because the color is fixed.
- * @return The grid background color.
+ * @param pos1 First position to compare.
+ * @param pos2 Second position to compare.
+ * @return true if the positions are equal, false otherwise.
  */
-Color GridGetBackground(const grid_t *grid);
+bool positionsAreEqual(grid_position_t pos1, grid_position_t pos2);
+
+/**
+ * Generates a random position to draw the coin at.
+ *
+ * @param grid Grid to query.
+ * @return The position of the created coin.
+ */
+grid_position_t generateCoinPosition(int maxRows, int maxColumns);
 
 #endif

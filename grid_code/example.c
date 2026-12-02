@@ -3,19 +3,49 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-enum { GRID_ROWS = 20, GRID_COLUMNS = 20 };
 
-static const char *const CHARACTER_IMAGE = "assets/luigi.png";
 
+// constant variables
+const int GRID_ROWS = 20;
+const int GRID_COLUMNS = 20;
+
+
+
+// create coin implementation
+grid_position_t generateCoinPosition(int maxRows, int maxColumns) {
+    const int row = rand() % maxRows;
+    const int column = rand() % maxColumns;
+
+    return (grid_position_t){ row, column };
+}
+    const int column = rand() % (int)grid->columns;
+
+    grid_position_t coin_position = { row, column };
+
+    return coin_position;
+}
+
+
+
+// load character implementation with checking
+// this can be ignored
 static Texture2D LoadCharacter(void)
 {
-    if (FileExists(CHARACTER_IMAGE)) {
-        return LoadTexture(CHARACTER_IMAGE);
+    if (FileExists("assets/luigi.png")) {
+        return LoadTexture("assets/luigi.png");
     }
 
     return (Texture2D){ 0 };
 }
-
+// getting current background color of the grid, this is for the multiple config examples in this code
+// this can be ignored
+Color GridGetBackground(const grid_t *grid)
+{
+    return grid != NULL ? grid->config.background_color :
+                          GenerateConfig().background_color;
+}
+// custom grid configurations example and implementation
+// this can be ignored
 static grid_config_t CustomConfigs(int preset)
 {
     grid_config_t config = GenerateConfig();
@@ -46,8 +76,13 @@ static grid_config_t CustomConfigs(int preset)
     return config;
 }
 
+
+
+// main. (omg, revoluntionary comment)
 int main(void)
 {
+    // creating grid/configs
+    // this can be ignored
     int preset = 0;
     grid_config_t config = CustomConfigs(preset);
     grid_t *grid = CreateGrid(GRID_ROWS, GRID_COLUMNS, &config);
@@ -56,10 +91,15 @@ int main(void)
         return EXIT_FAILURE;
     }
 
+
+    // Texture loading needs the graphics context created by InitWindow.
     InitWindow(config.screen_width, config.screen_height, "Grid Example");
     SetTargetFPS(60);
 
+    // creating character and checking for if it exists
     Texture2D character = LoadCharacter();
+    // character position in middle of the board
+    grid_position_t character_position = { GRID_ROWS / 2, GRID_COLUMNS / 2 };
     if (character.id == 0) {
         fputs("Could not load assets/luigi.png\n", stderr);
         DestroyGrid(grid);
@@ -67,8 +107,20 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    grid_position_t position = { GRID_ROWS / 2, GRID_COLUMNS / 2 };
+    // creating coin texture and selecting its starting position
+    Texture2D coin_texture = LoadTexture("assets/coin.png");
+    grid_position_t coin_position = generateCoinPosition(GRID_ROWS, GRID_COLUMNS);
+    if (coin_texture.id == 0) {
+        fputs("Could not load assets/coin.png\n", stderr);
+        UnloadTexture(character);
+        DestroyGrid(grid);
+        CloseWindow();
+        return EXIT_FAILURE;
+    }
+
+    // game loop
     while (!WindowShouldClose()) {
+        // ignore this, this code is for changing grid configs and is an example
         if (IsKeyPressed(KEY_ONE) || IsKeyPressed(KEY_KP_1)) preset = 0;
         if (IsKeyPressed(KEY_TWO) || IsKeyPressed(KEY_KP_2)) preset = 1;
         if (IsKeyPressed(KEY_THREE) || IsKeyPressed(KEY_KP_3)) preset = 2;
@@ -84,20 +136,40 @@ int main(void)
             }
         }
 
-        if (IsKeyPressed(KEY_UP)) GridMovePosition(grid, &position, -1, 0);
-        if (IsKeyPressed(KEY_RIGHT)) GridMovePosition(grid, &position, 0, 1);
-        if (IsKeyPressed(KEY_DOWN)) GridMovePosition(grid, &position, 1, 0);
-        if (IsKeyPressed(KEY_LEFT)) GridMovePosition(grid, &position, 0, -1);
 
+        // moving character with arrow keys
+        if (IsKeyPressed(KEY_UP)) GridMovePosition(grid, &character_position, -1, 0);
+        if (IsKeyPressed(KEY_RIGHT)) GridMovePosition(grid, &character_position, 0, 1);
+        if (IsKeyPressed(KEY_DOWN)) GridMovePosition(grid, &character_position, 1, 0);
+        if (IsKeyPressed(KEY_LEFT)) GridMovePosition(grid, &character_position, 0, -1);
+
+        
+        // checking for collision between character and coin
+        if (positionsAreEqual(character_position, coin_position)) {
+            coin_position = generateCoinPosition(GRID_ROWS, GRID_COLUMNS);
+        }
+
+
+        // drawing
         BeginDrawing();
-        ClearBackground(GridGetBackground(grid));
-        GridDraw(grid);
-        GridDrawTexture(grid, position, character, 0.10f);
-        DrawText("Arrows: move    1-3: change grid configuration", 16, 16, 20, RAYWHITE);
+
+            // flat background that is the same color as the current grid background
+            ClearBackground(GridGetBackground(grid));
+            // draw grid
+            GridDraw(grid);
+            // draw character on the grid
+            GridDrawTexture(grid, character_position, character);
+            // draw coin on the grid
+            GridDrawTexture(grid, coin_position, coin_texture);
+            // text, this can be ignored
+            DrawText("Arrows: move    1-3: change grid configuration", 16, 16, 20, RAYWHITE);
+
         EndDrawing();
     }
 
+    // freeing memory
     UnloadTexture(character);
+    UnloadTexture(coin_texture);
     DestroyGrid(grid);
     CloseWindow();
     return EXIT_SUCCESS;

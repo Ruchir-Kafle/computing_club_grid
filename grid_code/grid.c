@@ -163,12 +163,6 @@ static Rectangle GridGetTileRect(const grid_t *grid, grid_position_t position)
     };
 }
 
-Color GridGetBackground(const grid_t *grid)
-{
-    return grid != NULL ? grid->config.background_color :
-                          GenerateConfig().background_color;
-}
-
 void GridDraw(grid_t *grid)
 {
     if (grid == NULL) {
@@ -193,21 +187,15 @@ void GridDraw(grid_t *grid)
     }
 }
 
-void GridDrawTexture(const grid_t *grid, grid_position_t position,
-                     Texture2D texture, float padding_percent)
+void GridDrawTexture(const grid_t *grid, grid_position_t position, Texture2D texture)
 {
     const Rectangle tile = GridGetTileRect(grid, position);
     if (tile.width <= 0.0f || texture.width <= 0 || texture.height <= 0) {
         return;
     }
 
-    if (!isfinite(padding_percent)) {
-        padding_percent = 0.0f;
-    }
-    if (padding_percent < 0.0f) padding_percent = 0.0f;
-    if (padding_percent > 0.5f) padding_percent = 0.5f;
-
-    const float available_size = tile.width * (1.0f - 2.0f * padding_percent);
+    const float padding = 0.10f;
+    const float available_size = tile.width * (1.0f - 2.0f * padding);
     const float scale = fminf(available_size / (float)texture.width,
                               available_size / (float)texture.height);
     const Vector2 position_on_screen = {
@@ -216,4 +204,9 @@ void GridDrawTexture(const grid_t *grid, grid_position_t position,
     };
 
     DrawTextureEx(texture, position_on_screen, 0.0f, scale, WHITE);
+}
+
+
+bool positionsAreEqual(grid_position_t pos1, grid_position_t pos2) {
+    return pos1.row == pos2.row && pos1.column == pos2.column;
 }
