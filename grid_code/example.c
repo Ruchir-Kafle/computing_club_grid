@@ -16,12 +16,7 @@ grid_position_t generateCoinPosition(int maxRows, int maxColumns) {
     const int row = rand() % maxRows;
     const int column = rand() % maxColumns;
 
-    return (grid_position_t){ row, column };
-}
-    const int column = rand() % (int)grid->columns;
-
     grid_position_t coin_position = { row, column };
-
     return coin_position;
 }
 
@@ -96,6 +91,10 @@ int main(void)
     InitWindow(config.screen_width, config.screen_height, "Grid Example");
     SetTargetFPS(60);
 
+    // points
+    int points = 0;
+    char *points_text = "Points: 0";
+
     // creating character and checking for if it exists
     Texture2D character = LoadCharacter();
     // character position in middle of the board
@@ -147,6 +146,8 @@ int main(void)
         // checking for collision between character and coin
         if (positionsAreEqual(character_position, coin_position)) {
             coin_position = generateCoinPosition(GRID_ROWS, GRID_COLUMNS);
+            points++;
+            points_text = TextFormat("Points: %i", points);
         }
 
 
@@ -163,6 +164,7 @@ int main(void)
             GridDrawTexture(grid, coin_position, coin_texture);
             // text, this can be ignored
             DrawText("Arrows: move    1-3: change grid configuration", 16, 16, 20, RAYWHITE);
+            DrawText(points_text, 16, 56, 20, RAYWHITE);
 
         EndDrawing();
     }

@@ -33,6 +33,10 @@ int main(void)
     // STEP 1:
     // WRITE CODE HERE FOR INITIALIZING CHARACTERS/GRID/OTHER GAME OBJECTS AND STATES
 
+    // points
+    int points = 0;
+    char *points_text = "Points: 0";
+
 
     while (!WindowShouldClose()) {
 
